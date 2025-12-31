@@ -1,0 +1,99 @@
+.home {
+  padding: 30px 0 40px;
+}
+
+.hero-title {
+  font-size: 42px;
+  font-weight: 800;
+  color: #0b1a33;
+}
+
+.hero-text {
+  font-size: 16px;
+  color: #555879;
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+
+.hero-image {
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+}
+
+/* search bar */
+.search-section {
+  margin-top: 24px;
+  margin-bottom: 32px;
+}
+
+.search-form {
+  background: #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+  padding: 10px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.search-form .form-select {
+  flex: 1;
+}
+
+/* sections & cards */
+.home-section {
+  margin-bottom: 32px;
+}
+
+.home-section h2 {
+  font-size: 24px;
+  margin-bottom: 16px;
+}
+
+.cards-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 16px;
+}
+
+.info-card,
+.property-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+}
+
+.property-card h3 {
+  margin-top: 8px;
+  margin-bottom: 4px;
+}
+
+.location {
+  font-size: 14px;
+  color: #777b9b;
+}
+
+.price {
+  font-weight: 700;
+  margin: 6px 0;
+}
+
+.property-img.placeholder {
+  background: linear-gradient(135deg,#e0e7ff,#f5f3ff);
+  border-radius: 12px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b72a1;
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .search-form {
+    flex-direction: column;
+    border-radius: 18px;
+    align-items: stretch;
+  }
+}
