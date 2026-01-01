@@ -1,72 +1,58 @@
-require("dotenv").config();
 const express = require("express");
-const mysql = require("mysql2");
+const mysql = require("mysql");
 const cors = require("cors");
 
 const app = express();
-const port = process.env.PORT || 5000;
+const port = 8080;
 
-app.use(cors());
+app.use(cors({
+  origin: "http://localhost:3000",
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type"],
+  credentials: false
+}));
+
+app.options("*", cors());
+
 app.use(express.json());
 
-const db = mysql.createConnection(process.env.DATABASE_URL);
+const db = mysql.createConnection({
+  host: "localhost",
+  user: "root",
+  password: "",
+  database: "Realstate_db"
+});
 
-db.connect((err) => {
+db.connect(err => {
   if (err) {
-    console.error("DB connection failed:", err);
-  } else {
-    console.log("Connected to PlanetScale");
+    console.error(err);
+    return;
   }
+  console.log("MySQL connected");
 });
 
-
-app.get("/contact", (req, res) => {
-  const q = `
-    SELECT id, fname, email, message, created_at
-    FROM contact_messages
-    ORDER BY id DESC
-  `;
-
-  db.query(q, (err, data) => {
-    if (err) return res.status(500).json(err);
-    return res.json(data);
-  });
+app.get("/health", (req, res) => {
+  res.json({ status: "ok" });
 });
-
 
 app.post("/contact", (req, res) => {
-  const { fname, email, message } = req.body;
+  const { fullName, email, message } = req.body;
 
-  const q = `
-    INSERT INTO contact_messages (fname, email, message)
-    VALUES (?, ?, ?)
-  `;
-
-  db.query(q, [fname, email, message], (err, result) => {
-    if (err) return res.status(500).json(err);
-
-    const q2 = "SELECT id, created_at FROM contact_messages WHERE id = ?";
-    db.query(q2, [result.insertId], (err2, data2) => {
-      if (err2) return res.status(500).json(err2);
-      return res.json({
-        id: data2[0].id,
-        created_at: data2[0].created_at,
-      });
-    });
+  const q = "INSERT INTO messages (fullName, email, message) VALUES (?, ?, ?)";
+  db.query(q, [fullName, email, message], (err) => {
+    if (err) {
+      return res.status(500).json(err);
+    }
+    res.json({ success: true });
   });
 });
 
-
-app.post("/login", (req, res) => {
-  const { username, password } = req.body;
-  if (!username || !password)
-    return res.status(400).json("Username and password are required");
-
-  const q = "SELECT id, username FROM users WHERE username = ? AND password = ?";
-  db.query(q, [username, password], (err, data) => {
-    if (err) return res.status(500).json(err);
-    if (data.length === 0) return res.status(401).json("Invalid credentials");
-    return res.json(data[0]);
+app.get("/contact", (req, res) => {
+  db.query("SELECT * FROM messages ORDER BY id DESC", (err, data) => {
+    if (err) {
+      return res.status(500).json(err);
+    }
+    res.json(data);
   });
 });
 
