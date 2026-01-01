@@ -1,10 +1,9 @@
 import React, { useState } from "react";
 import "../styles/Home.css";
 import HeroImg from "../assets/hero.png";
-
 import modern from "../assets/modern.jpg";
-import chouf from "../assets/chouf.jpg";
 import homeImg from "../assets/home.png";
+import chouf from "../assets/chouf.jpg";
 
 function Home() {
   const [filters, setFilters] = useState({

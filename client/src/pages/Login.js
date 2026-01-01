@@ -26,22 +26,16 @@ function Login() {
     try {
       setLoading(true);
 
-     
-      const res = await axios.post("http://localhost:5000/login", form);
+      const res = await axios.post("/login", form);
 
-      
-      localStorage.setItem("user", JSON.stringify(res.data));
-
-      alert("Logged in as " + res.data.username);
-
-      
-      navigate("/"); 
+          localStorage.setItem("user", JSON.stringify(res.data));
+          alert("Logged in as " + res.data.username);
+          navigate("/");
     } catch (err) {
-      
       if (err.response && err.response.status === 401) {
         setError("Invalid username or password");
       } else {
-        setError("Network/Server error (is server running on 5000?)");
+        setError("Network / Server error");
       }
     } finally {
       setLoading(false);
@@ -50,12 +44,12 @@ function Login() {
 
   return (
     <div className="page login-page">
-    <h1>Login</h1>
+      <h1>Login</h1>
 
-    <form className="login-form" onSubmit={handleSubmit}>
-    <label>
-      Username
-      <input
+      <form className="login-form" onSubmit={handleSubmit}>
+        <label>
+          Username
+          <input
             type="text"
             name="username"
             value={form.username}
@@ -75,12 +69,12 @@ function Login() {
           />
         </label>
 
-      <button
+        <button
           type="submit"
           className="btn btn-primary rounded-pill px-4"
           disabled={loading}
         >
-        {loading ? "Logging in..." : "Login"}
+          {loading ? "Logging in..." : "Login"}
         </button>
 
         {error && <p style={{ color: "red", marginTop: 10 }}>{error}</p>}

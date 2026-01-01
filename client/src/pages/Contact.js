@@ -2,60 +2,83 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import "../styles/Contact.css";
 
+const API_BASE = "http://localhost:8080";
+const API = `${API_BASE}/contact`;
 
-function Contact() {
-  const [form, setForm] = useState({
-    fname: "",
-    email: "",
-    message: "",
-  });
-
-  const [rows, setRows] = useState([]);
+export default function Contact() {
+  const [form, setForm] = useState({ fname: "", email: "", message: "" });
+  const [messages, setMessages] = useState([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState({ fname: "", email: "", message: "" });
+
+  const fetchMessages = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await axios.get(API);
+      setMessages(Array.isArray(res.data) ? res.data : []);
+    } catch {
+      setMessages([]);
+      setError(`Cannot load messages. API not reachable: ${API_BASE}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchMessages = async () => {
-      try {
-        const res = await axios.get("http://localhost:5000/contact");
-        setRows(res.data);
-      } catch (err) {
-        console.log(err);
-        setError("Cannot load messages (server not running?)");
-      }
-    };
     fetchMessages();
   }, []);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm({ ...form, [name]: value });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-
-    if (!form.fname || !form.email || !form.message) {
-      setError("Please fill all fields.");
-      return;
-    }
-
     try {
-      const res = await axios.post("http://localhost:5000/contact", form);
-
-      const newRow = {
-        id: res.data.id,
-        fname: form.fname,
-        email: form.email,
-        message: form.message,
-        created_at: res.data.created_at,
-      };
-
-      setRows([newRow, ...rows]);
+      await axios.post(API, form);
       setForm({ fname: "", email: "", message: "" });
-    } catch (err) {
-      console.log(err);
-      setError("Something went wrong: Network Error");
+      fetchMessages();
+    } catch {
+      setError("Failed to send message");
+    }
+  };
+
+  const startEdit = (m) => {
+    setEditingId(m.id);
+    setEditForm({
+      fname: m.fname,
+      email: m.email,
+      message: m.message
+    });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditForm({ fname: "", email: "", message: "" });
+  };
+
+  const saveEdit = async (id) => {
+    try {
+      await axios.put(`${API}/${id}`, editForm);
+      cancelEdit();
+      fetchMessages();
+    } catch {
+      setError("Update failed");
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`${API}/${id}`);
+      fetchMessages();
+    } catch {
+      setError("Delete failed");
     }
   };
 
@@ -64,76 +87,124 @@ function Contact() {
       <h1>Contact Us</h1>
 
       <form className="contact-form" onSubmit={handleSubmit}>
-        <label>Full Name</label>
         <input
           name="fname"
           value={form.fname}
           onChange={handleChange}
-          placeholder="Enter full name..."
-          type="text"
+          placeholder="Full Name"
+          required
         />
-
-        <label>Email</label>
         <input
           name="email"
           value={form.email}
           onChange={handleChange}
-          placeholder="Enter email..."
-          type="email"
+          placeholder="Email"
+          required
         />
-
-        <label>Message</label>
         <textarea
           name="message"
           value={form.message}
           onChange={handleChange}
-          placeholder="Enter message..."
-          rows="5"
+          placeholder="Message"
+          rows="4"
+          required
         />
-
         <button type="submit">Send Message</button>
         {error && <p className="error">{error}</p>}
       </form>
 
-      <h2 className="table-title">Messages Table</h2>
+      <h2>Messages Table</h2>
 
-      <div className="table-wrap">
-        <table className="contact-table">
+      {loading ? (
+        <p>Loading...</p>
+      ) : (
+        <table className="messages-table">
           <thead>
             <tr>
-              <th>ID</th>
               <th>Full Name</th>
               <th>Email</th>
               <th>Message</th>
-              <th>Date</th>
+              <th>Created At</th>
+              <th>Action</th>
             </tr>
           </thead>
-
           <tbody>
-            {rows.length === 0 ? (
+            {messages.length === 0 ? (
               <tr>
                 <td colSpan="5" style={{ textAlign: "center" }}>
-                  No messages yet.
+                  No messages yet
                 </td>
               </tr>
             ) : (
-              rows.map((r) => (
-                <tr key={r.id}>
-                  <td>{r.id}</td>
-                  <td>{r.fname}</td>
-                  <td>{r.email}</td>
-                  <td>{r.message}</td>
+              messages.map((m) => (
+                <tr key={m.id}>
                   <td>
-                    {r.created_at ? new Date(r.created_at).toLocaleString() : "-"}
+                    {editingId === m.id ? (
+                      <input
+                        name="fname"
+                        value={editForm.fname}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, fname: e.target.value })
+                        }
+                      />
+                    ) : (
+                      m.fname
+                    )}
+                  </td>
+                  <td>
+                    {editingId === m.id ? (
+                      <input
+                        name="email"
+                        value={editForm.email}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, email: e.target.value })
+                        }
+                      />
+                    ) : (
+                      m.email
+                    )}
+                  </td>
+                  <td>
+                    {editingId === m.id ? (
+                      <input
+                        name="message"
+                        value={editForm.message}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, message: e.target.value })
+                        }
+                      />
+                    ) : (
+                      m.message
+                    )}
+                  </td>
+                  <td>{m.created_at || ""}</td>
+                  <td>
+                    {editingId === m.id ? (
+                      <>
+                        <button type="button" onClick={() => saveEdit(m.id)}>
+                          Save
+                        </button>
+                        <button type="button" onClick={cancelEdit}>
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button type="button" onClick={() => startEdit(m)}>
+                          Edit
+                        </button>
+                        <button type="button" onClick={() => handleDelete(m.id)}>
+                          Delete
+                        </button>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
-      </div>
+      )}
     </div>
   );
 }
-
-export default Contact;
